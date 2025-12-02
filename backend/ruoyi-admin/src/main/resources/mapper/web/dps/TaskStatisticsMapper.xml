@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.web.mapper.dps.TaskStatisticsMapper">
+
+    <select id="selectCurrentMonthTaskOverview" resultType="java.util.Map">
+        SELECT
+            COUNT(*) FILTER (WHERE status = 'er') AS failed,
+            COUNT(*) FILTER (WHERE status = 'fi') AS finished,
+            COUNT(*) FILTER (WHERE status NOT IN ('er','fi')) AS processing,
+            COUNT(*) AS total
+        FROM public.jobinfo
+        WHERE submitdate &gt;= #{startTime}
+          AND submitdate &lt; #{endTime}
+    </select>
+
+    <!--
+      按 jobid 中的年月信息统计指定年份 1~12 月任务量。
+      规则：
+        - 仅统计 jobid 前缀为 vrs 的记录
+        - 年份: substring(jobid from 4 for 4)
+        - 月份: substring(jobid from 8 for 2)
+     -->
+    <select id="selectTaskMonthlyTrend" resultType="java.util.Map">
+        SELECT
+            CAST(SUBSTRING(jobid FROM 8 FOR 2) AS INT) AS month,
+            COUNT(*) AS total
+        FROM public.jobinfo
+        WHERE LENGTH(jobid) &gt;= 10
+          AND SUBSTRING(jobid FROM 1 FOR 3) ILIKE 'vrs'
+          AND SUBSTRING(jobid FROM 4 FOR 4) = #{year}
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+</mapper>
+

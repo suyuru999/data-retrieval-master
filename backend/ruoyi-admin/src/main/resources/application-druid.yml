@@ -1,0 +1,122 @@
+# 项目相关配置
+ruoyi:
+  name: RuoYi
+  version: 3.9.0
+  copyrightYear: 2025
+  profile: D:/ruoyi/uploadPath
+  addressEnabled: false
+  captchaType: math
+
+# 开发环境配置
+server:
+  port: 8081
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+    accept-count: 1000
+    threads:
+      max: 800
+      min-spare: 100
+
+# 日志配置
+logging:
+  level:
+    com.ruoyi: debug
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    maxRetryCount: 999999  # 设置很大的值，禁用账户锁定
+    lockTime: 10
+
+# Spring配置
+spring:
+  messages:
+    basename: i18n/messages
+  # 恢复 profiles.active: druid（项目可能依赖该配置加载Druid相关Bean）
+  profiles:
+    active: druid
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  devtools:
+    restart:
+      enabled: true
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    password:
+    timeout: 10s
+    lettuce:
+      pool:
+        min-idle: 0
+        max-idle: 8
+        max-active: 8
+        max-wait: -1ms
+  # -------------------------- PostgreSQL + Druid 数据源配置（修正参数名） --------------------------
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: org.postgresql.Driver
+    # 替换为你的数据库名、账号、密码
+    url: jdbc:postgresql://localhost:5432/ruoyi?currentSchema=public&useUnicode=true&characterEncoding=utf8&sslmode=disable
+    username: postgres
+    password: 123456
+    # Druid参数：全部改为驼峰命名，与代码@Value引用匹配
+    druid:
+      initialSize: 5          # 原initial-size → 改为initialSize
+      minIdle: 10             # 原min-idle → 改为minIdle
+      maxActive: 20           # 原max-active → 改为maxActive
+      maxWait: 60000          # 原max-wait → 改为maxWait
+      connectTimeout: 30000    # 连接超时时间
+      socketTimeout: 30000    # Socket超时时间
+      timeBetweenEvictionRunsMillis: 60000  # 原time-between-eviction-runs-millis（无需改，本身是驼峰）
+      minEvictableIdleTimeMillis: 300000    # 原min-evictable-idle-time-millis（无需改）
+      maxEvictableIdleTimeMillis: 900000    # 最大空闲时间
+      validationQuery: SELECT 1
+      testWhileIdle: true     # 原test-while-idle → 改为testWhileIdle
+      testOnBorrow: false     # 原test-on-borrow → 改为testOnBorrow
+      testOnReturn: false     # 原test-on-return → 改为testOnReturn
+      poolPreparedStatements: false  # 原pool-prepared-statements → 改为poolPreparedStatements
+      maxPoolPreparedStatementPerConnectionSize: -1  # 原max-pool-prepared-statement-per-connection-size（无需改）
+      filters: stat,wall
+      connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      useGlobalDataSourceStat: true
+  # -------------------------------------------------------------------------------------
+
+# token配置
+token:
+  header: Authorization
+  secret: abcdefghijklmnopqrstuvwxyz
+  expireTime: 30
+
+# MyBatis配置
+mybatis:
+  typeAliasesPackage: com.ruoyi.**.domain
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件（已修正为PostgreSQL方言）
+pagehelper:
+  helperDialect: postgresql
+  supportMethodsArguments: true
+  params: count=countSql
+
+# Swagger配置
+swagger:
+  enabled: true
+  pathMapping: /dev-api
+
+# 防盗链配置
+referer:
+  enabled: false
+  allowed-domains: localhost,127.0.0.1,ruoyi.vip,www.ruoyi.vip
+
+# 防止XSS攻击
+xss:
+  enabled: true
+  excludes: /system/notice
+  urlPatterns: /system/*,/monitor/*,/tool/*

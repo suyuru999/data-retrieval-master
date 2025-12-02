@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.web.mapper.dps.DataSearchMapper">
+
+    <!-- 查找归档表：根据卫星、级别拼接规则 -->
+    <select id="selectArchiveTables" resultType="string">
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+        AND (table_name ILIKE 'gf%' OR table_name ILIKE '%archive%')
+        <if test="satellite != null and satellite != ''">
+            AND table_name ILIKE CONCAT(LOWER(#{satellite}), '%')
+        </if>
+        <if test="level != null and level != ''">
+            AND table_name ILIKE CONCAT('%', LOWER(#{level}), '%')
+        </if>
+        ORDER BY table_name
+    </select>
+
+    <!-- 获取所有归档表 -->
+    <select id="selectAllArchiveTables" resultType="string">
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND (table_name ILIKE 'gf%' OR table_name ILIKE '%archive%')
+        ORDER BY table_name
+    </select>
+
+    <select id="existsTable" resultType="int">
+        SELECT COUNT(1)
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name = #{tableName}
+    </select>
+
+    <select id="existsColumn" resultType="int">
+        SELECT COUNT(1)
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = #{tableName}
+          AND column_name = #{columnName}
+    </select>
+
+    <select id="countTable" resultType="int">
+        SELECT COUNT(1) FROM public."${tableName}"
+    </select>
+
+    <select id="countByFilters" resultType="int">
+        SELECT COUNT(1)
+        FROM public."${tableName}" a
+        WHERE 1 = 1
+        <choose>
+            <!-- 如果有 jobId，只使用 jobId 查询，忽略所有其他条件 -->
+            <when test="jobId != null and jobId != ''">
+                AND TRIM(BOTH FROM a.jobid) ILIKE CONCAT('%', #{jobId}, '%')
+            </when>
+            <otherwise>
+                <!-- 没有 jobId 时，使用其他条件 -->
+                <!-- 只对timestamp类型的字段应用时间过滤，跳过time类型字段 -->
+                <if test="isTimestampColumn and startDate != null and startDate != ''">
+                    AND a.imagebegintime <![CDATA[>=]]> #{startDate}::timestamp
+                </if>
+                <if test="isTimestampColumn and endDate != null and endDate != ''">
+                    AND a.imagebegintime <![CDATA[<=]]> CONCAT(#{endDate}, ' 23:59:59')::timestamp
+                </if>
+                <if test="geoJsonBoundary != null and geoJsonBoundary != '' and hasBoundaryColumn">
+                    AND ST_Intersects(
+                    ST_SetSRID(a.boundary, 4326),
+                    ST_SetSRID(ST_GeomFromGeoJSON(#{geoJsonBoundary}), 4326)
+                    )
+                </if>
+                <if test="useBbox and geoJsonBoundary != null and geoJsonBoundary != '' and !hasBoundaryColumn and hasCoordinateColumns">
+                    <![CDATA[
+                    AND (
+                        (a.scenecenterlat IS NOT NULL AND a.scenecenterlong IS NOT NULL
+                         AND a.scenecenterlat BETWEEN #{minLat} AND #{maxLat}
+                         AND a.scenecenterlong BETWEEN #{minLon} AND #{maxLon})
+                        OR
+                        (a.upperleftlat IS NOT NULL AND a.upperleftlong IS NOT NULL
+                         AND a.lowerrightlat IS NOT NULL AND a.lowerrightlong IS NOT NULL
+                         AND NOT (a.upperleftlat > #{maxLat} OR a.lowerrightlat < #{minLat}
+                                  OR a.upperleftlong > #{maxLon} OR a.lowerrightlong < #{minLon}))
+                    )
+                    ]]>
+                </if>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectPagedData" resultType="map">
+        SELECT
+        <if test="hasBoundaryColumn">
+            a.*, ST_AsGeoJSON(a.boundary) AS boundary_geo
+        </if>
+        <if test="!hasBoundaryColumn">
+            a.*
+        </if>
+        FROM public."${tableName}" a
+        WHERE 1 = 1
+        <choose>
+            <!-- 如果有 jobId，只使用 jobId 查询，忽略所有其他条件 -->
+            <when test="jobId != null and jobId != ''">
+                AND TRIM(BOTH FROM a.jobid) ILIKE CONCAT('%', #{jobId}, '%')
+            </when>
+            <otherwise>
+                <!-- 没有 jobId 时，使用其他条件 -->
+                <!-- 只对timestamp类型的字段应用时间过滤，跳过time类型字段 -->
+                <if test="isTimestampColumn and startDate != null and startDate != ''">
+                    AND a.imagebegintime <![CDATA[>=]]> #{startDate}::timestamp
+                </if>
+                <if test="isTimestampColumn and endDate != null and endDate != ''">
+                    AND a.imagebegintime <![CDATA[<=]]> CONCAT(#{endDate}, ' 23:59:59')::timestamp
+                </if>
+                <if test="geoJsonBoundary != null and geoJsonBoundary != '' and hasBoundaryColumn">
+                    AND ST_Intersects(
+                    ST_SetSRID(a.boundary, 4326),
+                    ST_SetSRID(ST_GeomFromGeoJSON(#{geoJsonBoundary}), 4326)
+                    )
+                </if>
+                <if test="useBbox and geoJsonBoundary != null and geoJsonBoundary != '' and !hasBoundaryColumn and hasCoordinateColumns">
+                    <![CDATA[
+                    AND (
+                        (a.scenecenterlat IS NOT NULL AND a.scenecenterlong IS NOT NULL
+                         AND a.scenecenterlat BETWEEN #{minLat} AND #{maxLat}
+                         AND a.scenecenterlong BETWEEN #{minLon} AND #{maxLon})
+                        OR
+                        (a.upperleftlat IS NOT NULL AND a.upperleftlong IS NOT NULL
+                         AND a.lowerrightlat IS NOT NULL AND a.lowerrightlong IS NOT NULL
+                         AND NOT (a.upperleftlat > #{maxLat} OR a.lowerrightlat < #{minLat}
+                                  OR a.upperleftlong > #{maxLon} OR a.lowerrightlong < #{minLon}))
+                    )
+                    ]]>
+                </if>
+            </otherwise>
+        </choose>
+        <if test="isTimestampColumn">
+            ORDER BY a.imagebegintime DESC NULLS LAST
+        </if>
+        <if test="!isTimestampColumn">
+            ORDER BY a.jobid DESC NULLS LAST
+        </if>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <insert id="insertSearchLog">
+        INSERT INTO search_log (search_params, result_count, timestamp)
+        VALUES (#{searchParams}, #{resultCount}, #{timestamp})
+    </insert>
+
+    <select id="selectJobInfoDetail" resultType="map">
+        SELECT * FROM public.jobinfo WHERE jobid = #{jobId}
+    </select>
+
+    <select id="queryJobInfoFallback" resultType="map">
+        SELECT j.jobid, j.jobdescription, j.processtype, j.status,
+        j.submitdate, j.finishdate, j.taskid
+        FROM public.jobinfo j
+        WHERE 1 = 1
+        <if test="jobId != null and jobId != ''">
+            AND TRIM(BOTH FROM j.jobid) ILIKE CONCAT('%', #{jobId}, '%')
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND j.submitdate <![CDATA[>=]]> #{startDate}::timestamp
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND j.submitdate <![CDATA[<=]]> #{endDate}::timestamp
+        </if>
+        ORDER BY j.submitdate DESC
+        LIMIT 1000
+    </select>
+</mapper>

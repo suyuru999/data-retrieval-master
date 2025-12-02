@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.web.mapper.dps.DataTaskMapper">
+
+    <!-- 查询传统任务列表（分页） -->
+    <select id="selectTraditionalTasks" resultType="map">
+        SELECT j.jobid, j.jobdescription, j.processtype, j.submitdate, j.finishdate,
+               j.status, j.taskid, j.jobparameter, j.subtasks
+        FROM public.jobinfo j
+        WHERE 1 = 1
+        <if test="jobId != null and jobId != ''">
+            AND j.jobid ILIKE CONCAT('%', #{jobId}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="processType != null and processType != ''">
+            AND j.processtype = CAST(#{processType} AS numeric)
+        </if>
+        <if test="jobIdStart != null and jobIdStart != ''">
+            AND j.jobid > #{jobIdStart}
+        </if>
+        ORDER BY j.jobid DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计传统任务总数（支持筛选条件） -->
+    <select id="countTraditionalTasks" resultType="int">
+        SELECT COUNT(1)
+        FROM public.jobinfo j
+        WHERE 1 = 1
+        <if test="jobId != null and jobId != ''">
+            AND j.jobid ILIKE CONCAT('%', #{jobId}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="processType != null and processType != ''">
+            AND j.processtype = CAST(#{processType} AS numeric)
+        </if>
+        <if test="jobIdStart != null and jobIdStart != ''">
+            AND j.jobid > #{jobIdStart}
+        </if>
+    </select>
+
+    <!-- 查询分级任务列表（使用DISTINCT ON快速查询，支持分页） -->
+    <select id="selectHierarchicalTasks" resultType="map">
+        SELECT DISTINCT ON (j.taskid) j.taskid, j.jobid
+        FROM public.jobinfo j
+        WHERE 1 = 1
+        <if test="jobIdStart != null and jobIdStart != ''">
+            AND j.jobid > #{jobIdStart}
+        </if>
+        <if test="taskId != null and taskId != ''">
+            AND j.taskid ILIKE CONCAT('%', #{taskId}, '%')
+        </if>
+        <if test="processType != null and processType != ''">
+            AND j.processtype = CAST(#{processType} AS numeric)
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <when test='status == "FA" or status == "FAILED"'>
+                    AND j.status IN ('FA', 'ER', 'FAILED')
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+        ORDER BY j.taskid DESC, j.jobid DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计分级任务总数（DISTINCT taskId） -->
+    <select id="countDistinctTasks" resultType="int">
+        SELECT COUNT(DISTINCT j.taskid)
+        FROM public.jobinfo j
+        WHERE 1 = 1
+        <if test="jobIdStart != null and jobIdStart != ''">
+            AND j.jobid > #{jobIdStart}
+        </if>
+        <if test="taskId != null and taskId != ''">
+            AND j.taskid ILIKE CONCAT('%', #{taskId}, '%')
+        </if>
+        <if test="processType != null and processType != ''">
+            AND j.processtype = CAST(#{processType} AS numeric)
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <!-- 根据taskId查询所有工作流（支持筛选条件） -->
+    <select id="selectWorkflowsByTaskId" resultType="map">
+        SELECT j.jobid, j.jobdescription, j.processtype, j.submitdate, j.finishdate,
+               j.status, j.taskid, j.jobparameter, j.subtasks
+        FROM public.jobinfo j
+        WHERE j.taskid = #{taskId}
+        <if test="processType != null and processType != ''">
+            AND j.processtype = CAST(#{processType} AS numeric)
+        </if>
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <when test='status == "FA" or status == "FAILED"'>
+                    AND j.status IN ('FA', 'ER', 'FAILED')
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+        ORDER BY j.processtype, j.jobid DESC
+    </select>
+
+    <!-- 根据taskId和processType查询工作流（分页） -->
+    <select id="selectWorkflowsByTaskIdAndProcessType" resultType="map">
+        SELECT j.jobid, j.jobdescription, j.processtype, j.submitdate, j.finishdate,
+               j.status, j.taskid, j.jobparameter, j.subtasks
+        FROM public.jobinfo j
+        WHERE j.taskid = #{taskId}
+          AND j.processtype::text = #{processType}
+        ORDER BY j.jobid DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计指定taskId和processType的工作流数量 -->
+    <select id="countWorkflowsByTaskIdAndProcessType" resultType="int">
+        SELECT COUNT(1)
+        FROM public.jobinfo j
+        WHERE j.taskid = #{taskId}
+          AND j.processtype::text = #{processType}
+    </select>
+
+    <!-- 根据taskId和processType查询工作流（分页，支持筛选条件） -->
+    <select id="selectWorkflowsByTaskIdAndProcessTypeWithFilter" resultType="map">
+        SELECT j.jobid, j.jobdescription, j.processtype, j.submitdate, j.finishdate,
+               j.status, j.taskid, j.jobparameter, j.subtasks
+        FROM public.jobinfo j
+        WHERE j.taskid = #{taskId}
+          AND j.processtype::text = #{processType}
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <when test='status == "FA" or status == "FAILED" or status == "ER"'>
+                    AND j.status IN ('FA', 'ER', 'FAILED')
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+        ORDER BY j.jobid DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计指定taskId和processType的工作流数量（支持筛选条件） -->
+    <select id="countWorkflowsByTaskIdAndProcessTypeWithFilter" resultType="int">
+        SELECT COUNT(1)
+        FROM public.jobinfo j
+        WHERE j.taskid = #{taskId}
+          AND j.processtype::text = #{processType}
+        <if test="status != null and status != ''">
+            <choose>
+                <when test='status == "RUNNING" or status == "R"'>
+                    AND j.status LIKE 'R%'
+                </when>
+                <when test='status == "FA" or status == "FAILED" or status == "ER"'>
+                    AND j.status IN ('FA', 'ER', 'FAILED')
+                </when>
+                <otherwise>
+                    AND j.status = #{status}
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <!-- 查询任务基本信息（日志用） -->
+    <select id="selectTaskLogInfo" resultType="map">
+        SELECT jobid, submitdate, finishdate, status, jobdescription
+        FROM public.jobinfo
+        WHERE jobid = #{jobId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询processType名称映射 -->
+    <select id="selectProcessTypeNameMap" resultType="map">
+        SELECT processtype::text AS pt,
+               COALESCE(description, description) AS name
+        FROM public.taskdescription
+        WHERE processtype IS NOT NULL
+    </select>
+
+    <!-- 查询module名称映射 -->
+    <select id="selectModuleNameMap" resultType="map">
+        SELECT moduleid, description
+        FROM public.modules
+        WHERE moduleid IS NOT NULL
+    </select>
+
+    <!-- 根据processType查询sequences -->
+    <select id="selectSequencesByProcessType" resultType="string">
+        SELECT sequences
+        FROM public.taskdescription
+        WHERE processtype = CAST(#{processType} AS numeric)
+        LIMIT 1
+    </select>
+
+
+
+</mapper>

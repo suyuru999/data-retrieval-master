@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.DpsDictMapper">
+	
+	<!-- ==================== 卫星字典 ==================== -->
+	
+	<resultMap type="com.ruoyi.system.domain.DpsSatellite" id="DpsSatelliteResult">
+		<id     property="id"          column="id"          />
+		<result property="dictCode"    column="dict_code"   />
+		<result property="dictSort"    column="dict_sort"   />
+		<result property="dictLabel"  column="dict_label"   />
+		<result property="dictValue"   column="dict_value"  />
+		<result property="status"      column="status"      />
+		<result property="isDefault"  column="is_default"  />
+		<result property="createBy"   column="create_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"   column="update_by"   />
+		<result property="updateTime" column="update_time" />
+		<result property="remark"     column="remark"      />
+	</resultMap>
+	
+	<sql id="selectSatelliteVo">
+        select id, dict_code, dict_sort, dict_label, dict_value, status, is_default, create_by, create_time, update_by, update_time, remark 
+		from dps_satellite
+    </sql>
+
+	<select id="selectSatelliteList" parameterType="com.ruoyi.system.domain.DpsSatellite" resultMap="DpsSatelliteResult">
+	    <include refid="selectSatelliteVo"/>
+		<where>
+			<if test="dictLabel != null and dictLabel != ''">
+				AND dict_label like concat('%', #{dictLabel}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+		</where>
+		order by dict_sort asc
+	</select>
+	
+	<select id="selectSatelliteByDictCode" parameterType="Long" resultMap="DpsSatelliteResult">
+		<include refid="selectSatelliteVo"/>
+		where dict_code = #{dictCode}
+	</select>
+	
+	<insert id="insertSatellite" parameterType="com.ruoyi.system.domain.DpsSatellite">
+		insert into dps_satellite(
+			<if test="dictCode != null">dict_code,</if>
+			<if test="dictSort != null">dict_sort,</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+			<if test="dictValue != null and dictValue != ''">dict_value,</if>
+			<if test="status != null">status,</if>
+			<if test="isDefault != null">is_default,</if>
+			<if test="createBy != null and createBy != ''">create_by,</if>
+			<if test="remark != null and remark != ''">remark,</if>
+			create_time
+		)values(
+			<if test="dictCode != null">#{dictCode},</if>
+			<if test="dictSort != null">#{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">#{dictValue},</if>
+			<if test="status != null">#{status},</if>
+			<if test="isDefault != null">#{isDefault},</if>
+			<if test="createBy != null and createBy != ''">#{createBy},</if>
+			<if test="remark != null and remark != ''">#{remark},</if>
+			CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+	<update id="updateSatellite" parameterType="com.ruoyi.system.domain.DpsSatellite">
+		update dps_satellite
+		<set>
+			<if test="dictSort != null">dict_sort = #{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label = #{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">dict_value = #{dictValue},</if>
+			<if test="status != null">status = #{status},</if>
+			<if test="isDefault != null">is_default = #{isDefault},</if>
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			<if test="remark != null">remark = #{remark},</if>
+			update_time = CURRENT_TIMESTAMP
+		</set>
+		where dict_code = #{dictCode}
+	</update>
+	
+	<delete id="deleteSatelliteByDictCode" parameterType="Long">
+		delete from dps_satellite where dict_code = #{dictCode}
+	</delete>
+	
+	<!-- ==================== 载荷字典 ==================== -->
+	
+	<resultMap type="com.ruoyi.system.domain.DpsPayload" id="DpsPayloadResult">
+		<id     property="id"          column="id"          />
+		<result property="dictCode"    column="dict_code"   />
+		<result property="dictSort"    column="dict_sort"   />
+		<result property="dictLabel"  column="dict_label"   />
+		<result property="dictValue"   column="dict_value"  />
+		<result property="status"      column="status"      />
+		<result property="isDefault"   column="is_default"  />
+		<result property="createBy"   column="create_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"   column="update_by"   />
+		<result property="updateTime" column="update_time" />
+		<result property="remark"     column="remark"      />
+	</resultMap>
+	
+	<sql id="selectPayloadVo">
+        select id, dict_code, dict_sort, dict_label, dict_value, status, is_default, create_by, create_time, update_by, update_time, remark 
+		from dps_payload
+    </sql>
+
+	<select id="selectPayloadList" parameterType="com.ruoyi.system.domain.DpsPayload" resultMap="DpsPayloadResult">
+	    <include refid="selectPayloadVo"/>
+		<where>
+			<if test="dictLabel != null and dictLabel != ''">
+				AND dict_label like concat('%', #{dictLabel}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+		</where>
+		order by dict_sort asc
+	</select>
+	
+	<select id="selectPayloadByDictCode" parameterType="Long" resultMap="DpsPayloadResult">
+		<include refid="selectPayloadVo"/>
+		where dict_code = #{dictCode}
+	</select>
+	
+	<insert id="insertPayload" parameterType="com.ruoyi.system.domain.DpsPayload">
+		insert into dps_payload(
+			<if test="dictCode != null">dict_code,</if>
+			<if test="dictSort != null">dict_sort,</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+			<if test="dictValue != null and dictValue != ''">dict_value,</if>
+			<if test="status != null">status,</if>
+			<if test="isDefault != null">is_default,</if>
+			<if test="createBy != null and createBy != ''">create_by,</if>
+			<if test="remark != null and remark != ''">remark,</if>
+			create_time
+		)values(
+			<if test="dictCode != null">#{dictCode},</if>
+			<if test="dictSort != null">#{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">#{dictValue},</if>
+			<if test="status != null">#{status},</if>
+			<if test="isDefault != null">#{isDefault},</if>
+			<if test="createBy != null and createBy != ''">#{createBy},</if>
+			<if test="remark != null and remark != ''">#{remark},</if>
+			CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+	<update id="updatePayload" parameterType="com.ruoyi.system.domain.DpsPayload">
+		update dps_payload
+		<set>
+			<if test="dictSort != null">dict_sort = #{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label = #{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">dict_value = #{dictValue},</if>
+			<if test="status != null">status = #{status},</if>
+			<if test="isDefault != null">is_default = #{isDefault},</if>
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			<if test="remark != null">remark = #{remark},</if>
+			update_time = CURRENT_TIMESTAMP
+		</set>
+		where dict_code = #{dictCode}
+	</update>
+	
+	<delete id="deletePayloadByDictCode" parameterType="Long">
+		delete from dps_payload where dict_code = #{dictCode}
+	</delete>
+	
+	<!-- ==================== 级别字典 ==================== -->
+	
+	<resultMap type="com.ruoyi.system.domain.DpsLevel" id="DpsLevelResult">
+		<id     property="id"          column="id"          />
+		<result property="dictCode"    column="dict_code"   />
+		<result property="dictSort"    column="dict_sort"   />
+		<result property="dictLabel"  column="dict_label"   />
+		<result property="dictValue"   column="dict_value"  />
+		<result property="status"      column="status"      />
+		<result property="isDefault"   column="is_default"  />
+		<result property="createBy"   column="create_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"   column="update_by"   />
+		<result property="updateTime" column="update_time" />
+		<result property="remark"     column="remark"      />
+	</resultMap>
+	
+	<sql id="selectLevelVo">
+        select id, dict_code, dict_sort, dict_label, dict_value, status, is_default, create_by, create_time, update_by, update_time, remark 
+		from dps_level
+    </sql>
+
+	<select id="selectLevelList" parameterType="com.ruoyi.system.domain.DpsLevel" resultMap="DpsLevelResult">
+	    <include refid="selectLevelVo"/>
+		<where>
+			<if test="dictLabel != null and dictLabel != ''">
+				AND dict_label like concat('%', #{dictLabel}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+		</where>
+		order by dict_sort asc
+	</select>
+	
+	<select id="selectLevelByDictCode" parameterType="Long" resultMap="DpsLevelResult">
+		<include refid="selectLevelVo"/>
+		where dict_code = #{dictCode}
+	</select>
+	
+	<insert id="insertLevel" parameterType="com.ruoyi.system.domain.DpsLevel">
+		insert into dps_level(
+			<if test="dictCode != null">dict_code,</if>
+			<if test="dictSort != null">dict_sort,</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+			<if test="dictValue != null and dictValue != ''">dict_value,</if>
+			<if test="status != null">status,</if>
+			<if test="isDefault != null">is_default,</if>
+			<if test="createBy != null and createBy != ''">create_by,</if>
+			<if test="remark != null and remark != ''">remark,</if>
+			create_time
+		)values(
+			<if test="dictCode != null">#{dictCode},</if>
+			<if test="dictSort != null">#{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">#{dictValue},</if>
+			<if test="status != null">#{status},</if>
+			<if test="isDefault != null">#{isDefault},</if>
+			<if test="createBy != null and createBy != ''">#{createBy},</if>
+			<if test="remark != null and remark != ''">#{remark},</if>
+			CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+	<update id="updateLevel" parameterType="com.ruoyi.system.domain.DpsLevel">
+		update dps_level
+		<set>
+			<if test="dictSort != null">dict_sort = #{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label = #{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">dict_value = #{dictValue},</if>
+			<if test="status != null">status = #{status},</if>
+			<if test="isDefault != null">is_default = #{isDefault},</if>
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			<if test="remark != null">remark = #{remark},</if>
+			update_time = CURRENT_TIMESTAMP
+		</set>
+		where dict_code = #{dictCode}
+	</update>
+	
+	<delete id="deleteLevelByDictCode" parameterType="Long">
+		delete from dps_level where dict_code = #{dictCode}
+	</delete>
+	
+	<!-- ==================== 接收站字典 ==================== -->
+	
+	<resultMap type="com.ruoyi.system.domain.DpsStation" id="DpsStationResult">
+		<id     property="id"          column="id"          />
+		<result property="dictCode"    column="dict_code"   />
+		<result property="dictSort"    column="dict_sort"   />
+		<result property="dictLabel"  column="dict_label"   />
+		<result property="dictValue"   column="dict_value"  />
+		<result property="status"      column="status"      />
+		<result property="isDefault"   column="is_default"  />
+		<result property="createBy"   column="create_by"   />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"   column="update_by"   />
+		<result property="updateTime" column="update_time" />
+		<result property="remark"     column="remark"      />
+	</resultMap>
+	
+	<sql id="selectStationVo">
+        select id, dict_code, dict_sort, dict_label, dict_value, status, is_default, create_by, create_time, update_by, update_time, remark 
+		from dps_station
+    </sql>
+
+	<select id="selectStationList" parameterType="com.ruoyi.system.domain.DpsStation" resultMap="DpsStationResult">
+	    <include refid="selectStationVo"/>
+		<where>
+			<if test="dictLabel != null and dictLabel != ''">
+				AND dict_label like concat('%', #{dictLabel}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+		</where>
+		order by dict_sort asc
+	</select>
+	
+	<select id="selectStationByDictCode" parameterType="Long" resultMap="DpsStationResult">
+		<include refid="selectStationVo"/>
+		where dict_code = #{dictCode}
+	</select>
+	
+	<insert id="insertStation" parameterType="com.ruoyi.system.domain.DpsStation">
+		insert into dps_station(
+			<if test="dictCode != null">dict_code,</if>
+			<if test="dictSort != null">dict_sort,</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+			<if test="dictValue != null and dictValue != ''">dict_value,</if>
+			<if test="status != null">status,</if>
+			<if test="isDefault != null">is_default,</if>
+			<if test="createBy != null and createBy != ''">create_by,</if>
+			<if test="remark != null and remark != ''">remark,</if>
+			create_time
+		)values(
+			<if test="dictCode != null">#{dictCode},</if>
+			<if test="dictSort != null">#{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">#{dictValue},</if>
+			<if test="status != null">#{status},</if>
+			<if test="isDefault != null">#{isDefault},</if>
+			<if test="createBy != null and createBy != ''">#{createBy},</if>
+			<if test="remark != null and remark != ''">#{remark},</if>
+			CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+	<update id="updateStation" parameterType="com.ruoyi.system.domain.DpsStation">
+		update dps_station
+		<set>
+			<if test="dictSort != null">dict_sort = #{dictSort},</if>
+			<if test="dictLabel != null and dictLabel != ''">dict_label = #{dictLabel},</if>
+			<if test="dictValue != null and dictValue != ''">dict_value = #{dictValue},</if>
+			<if test="status != null">status = #{status},</if>
+			<if test="isDefault != null">is_default = #{isDefault},</if>
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			<if test="remark != null">remark = #{remark},</if>
+			update_time = CURRENT_TIMESTAMP
+		</set>
+		where dict_code = #{dictCode}
+	</update>
+	
+	<delete id="deleteStationByDictCode" parameterType="Long">
+		delete from dps_station where dict_code = #{dictCode}
+	</delete>
+	
+</mapper>
+
+
+
